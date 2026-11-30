@@ -28,10 +28,12 @@
 #define WIN_CAPS CTL_T(KC_ESC)
 #define WIN_SPC  LT(WIN_U, KC_SPC)
 // clang-format on
-// Space layer word/line row: Home/End and Ctrl+arrows on the bottom row (N, M, comma, dot)
+// Space layer word/line row: Home/End and Ctrl+arrows (N M , .), Ctrl+Backspace/Delete (X C)
 // clang-format off
 #define WIN_WBK  LCTL(KC_LEFT)
 #define WIN_WFW  LCTL(KC_RGHT)
+#define WIN_DWB  LCTL(KC_BSPC)
+#define WIN_DWF  LCTL(KC_DEL)
 // clang-format on
 // Home Row mods
 #define WIN_HR_A LGUI_T(KC_A)
@@ -53,12 +55,14 @@
 #define MAC_SPC  LT(MAC_U, KC_SPC)
 #define MAC_MEGA LCAG_T(KC_RCMD)
 // clang-format on
-// Space layer word/line row: Cmd/Option + arrows on the bottom row (N, M, comma, dot)
+// Space layer word/line row: Cmd/Option + arrows (N M , .) and Option+Backspace/Delete (X C)
 // clang-format off
 #define MAC_LST  LCMD(KC_LEFT)
 #define MAC_WBK  LOPT(KC_LEFT)
 #define MAC_WFW  LOPT(KC_RGHT)
 #define MAC_LEN  LCMD(KC_RGHT)
+#define MAC_DWB  LOPT(KC_BSPC)
+#define MAC_DWF  LOPT(KC_DEL)
 // clang-format on
 // Home Row mods
 #define MAC_HR_A LCTL_T(KC_A)
@@ -95,6 +99,11 @@ enum __keycodes {
     MAC_AE,
     MAC_OE,
     MAC_UE,
+    // delete to line start/end: select to the edge, then delete; fires once per press
+    MAC_DLS,
+    MAC_DLE,
+    WIN_DLS,
+    WIN_DLE,
     // RGB on/off without persisting to EEPROM
     RGB_TOG_RAM
 };
@@ -375,6 +384,17 @@ void send_string_(const char *str) {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     const bool shift = (get_mods() | get_oneshot_mods()) & MOD_MASK_SHIFT;
 
+    // The line deletes act on press only; swallow their release as well.
+    if (!record->event.pressed) {
+        switch (keycode) {
+            case MAC_DLS:
+            case MAC_DLE:
+            case WIN_DLS:
+            case WIN_DLE:
+                return false;
+        }
+    }
+
     if (record->event.pressed) {
         switch (keycode) {
             case WIN_QUOT:
@@ -419,6 +439,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                     send_string_(SS_LALT("u") "o");
                 }
                 return false; // Skip all further processing of this key
+            // select to the line start/end, then delete the selection; fires once per press
+            case MAC_DLS:
+                tap_code16(LSFT(LGUI(KC_LEFT)));
+                tap_code(KC_BSPC);
+                return false; // Skip all further processing of this key
+            case MAC_DLE:
+                tap_code16(LSFT(LGUI(KC_RGHT)));
+                tap_code(KC_DEL);
+                return false; // Skip all further processing of this key
+            case WIN_DLS:
+                tap_code16(LSFT(KC_HOME));
+                tap_code(KC_BSPC);
+                return false; // Skip all further processing of this key
+            case WIN_DLE:
+                tap_code16(LSFT(KC_END));
+                tap_code(KC_DEL);
+                return false; // Skip all further processing of this key
             case RGB_TOG_RAM:
                 rgb_matrix_toggle_noeeprom();
                 return false; // Skip all further processing of this key
@@ -461,7 +498,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_MUTE, KC_VOLD, KC_VOLU,          _______,
         _______, _______, _______, WIN_EUR, _______, _______, _______, WIN_UE,  _______, WIN_OE,  _______, _______, _______, _______,          _______,
         _______, WIN_AE,  WIN_SZ,  _______, _______, _______, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, KC_HOME, WIN_WBK, WIN_WFW, KC_END,  _______,          _______, _______, _______,
+        _______, _______, WIN_DLS, WIN_DWB, WIN_DWF, WIN_DLE, _______, KC_HOME, WIN_WBK, WIN_WFW, KC_END,  _______,          _______, _______, _______,
         _______, _______, _______,                   _______,                            _______, _______, _______,          _______, _______, _______
     ),
 
@@ -488,7 +525,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
         _______, _______, _______, MAC_EUR, _______, _______, _______, MAC_UE,  _______, MAC_OE,  _______, _______, _______, _______,          _______,
         _______, MAC_AE,  MAC_SZ,  _______, _______, _______, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, MAC_LST, MAC_WBK, MAC_WFW, MAC_LEN, _______,          _______, _______, _______,
+        _______, _______, MAC_DLS, MAC_DWB, MAC_DWF, MAC_DLE, _______, MAC_LST, MAC_WBK, MAC_WFW, MAC_LEN, _______,          _______, _______, _______,
         _______, _______, _______,                   _______,                            _______, _______, _______,          _______, _______, _______
     ),
 
