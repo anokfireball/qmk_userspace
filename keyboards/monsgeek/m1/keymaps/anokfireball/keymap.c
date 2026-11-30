@@ -28,6 +28,11 @@
 #define WIN_CAPS CTL_T(KC_ESC)
 #define WIN_SPC  LT(WIN_U, KC_SPC)
 // clang-format on
+// Space layer word/line row: Home/End and Ctrl+arrows on the bottom row (N, M, comma, dot)
+// clang-format off
+#define WIN_WBK  LCTL(KC_LEFT)
+#define WIN_WFW  LCTL(KC_RGHT)
+// clang-format on
 // Home Row mods
 #define WIN_HR_A LGUI_T(KC_A)
 #define WIN_HR_S LALT_T(KC_S)
@@ -47,6 +52,13 @@
 #define MAC_CAPS CMD_T(KC_ESC)
 #define MAC_SPC  LT(MAC_U, KC_SPC)
 #define MAC_MEGA LCAG_T(KC_RCMD)
+// clang-format on
+// Space layer word/line row: Cmd/Option + arrows on the bottom row (N, M, comma, dot)
+// clang-format off
+#define MAC_LST  LCMD(KC_LEFT)
+#define MAC_WBK  LOPT(KC_LEFT)
+#define MAC_WFW  LOPT(KC_RGHT)
+#define MAC_LEN  LCMD(KC_RGHT)
 // clang-format on
 // Home Row mods
 #define MAC_HR_A LCTL_T(KC_A)
@@ -449,7 +461,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, KC_MUTE, KC_VOLD, KC_VOLU,          _______,
         _______, _______, _______, WIN_EUR, _______, _______, _______, WIN_UE,  _______, WIN_OE,  _______, _______, _______, _______,          _______,
         _______, WIN_AE,  WIN_SZ,  _______, _______, _______, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______, _______, _______,
+        _______, _______, _______, _______, _______, _______, _______, KC_HOME, WIN_WBK, WIN_WFW, KC_END,  _______,          _______, _______, _______,
         _______, _______, _______,                   _______,                            _______, _______, _______,          _______, _______, _______
     ),
 
@@ -476,7 +488,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
         _______, _______, _______, MAC_EUR, _______, _______, _______, MAC_UE,  _______, MAC_OE,  _______, _______, _______, _______,          _______,
         _______, MAC_AE,  MAC_SZ,  _______, _______, _______, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______, _______, _______,
+        _______, _______, _______, _______, _______, _______, _______, MAC_LST, MAC_WBK, MAC_WFW, MAC_LEN, _______,          _______, _______, _______,
         _______, _______, _______,                   _______,                            _______, _______, _______,          _______, _______, _______
     ),
 
